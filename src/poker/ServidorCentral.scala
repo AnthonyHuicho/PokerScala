@@ -5,26 +5,38 @@ import org.java_websocket.handshake.ClientHandshake
 import org.java_websocket.server.WebSocketServer
 import java.net.InetSocketAddress
 import java.util.UUID
-import scala.util.control.NonFatal
+import cats.effect.{Deferred, IO}
+import cats.effect.std.Queue
+import cats.effect.unsafe.implicits.global
 import ujson.{Arr, Obj, Str, Value}
 
 private[poker] case class ErrorWeb(codigo: Int, detalle: String) extends Exception(detalle)
 private case class Asiento(id: Int, nombre: String)
 
-private final class Buzon(using ec: scala.concurrent.ExecutionContext):
-  import scala.concurrent.Future
-  private var cola = Future.successful(())
+private final case class Solicitud(ruta: String, clave: String, datos: Value,
+    respuesta: Deferred[IO, Either[Throwable, Value]])
 
-  def enviar[A](mensaje: => Future[A]): Future[A] = synchronized {
-    val respuesta = cola.flatMap(_ => mensaje)
-    cola = respuesta.transform(_ => scala.util.Success(()))
-    respuesta
-  }
+private object ActorMesa:
+  def iniciar: IO[ActorMesa] =
+    for
+      buzon <- Queue.unbounded[IO, Solicitud]
+      actor = new ActorMesa(buzon)
+      _ <- actor.bucle.start
+    yield actor
 
-private class ActorMesa(using scala.concurrent.ExecutionContext):
-  private val buzon = new Buzon
-  def solicitar(ruta: String, clave: String, datos: Value): scala.concurrent.Future[Value] =
-    buzon.enviar(scala.concurrent.Future.successful(atender(ruta, clave, datos)))
+private final class ActorMesa private (buzon: Queue[IO, Solicitud]):
+  def solicitar(ruta: String, clave: String, datos: Value): IO[Value] =
+    for
+      respuesta <- Deferred[IO, Either[Throwable, Value]]
+      _ <- buzon.offer(Solicitud(ruta, clave, datos, respuesta))
+      resultado <- respuesta.get
+      valor <- IO.fromEither(resultado)
+    yield valor
+
+  private def bucle: IO[Unit] =
+    buzon.take.flatMap { m =>
+      IO(atender(m.ruta, m.clave, m.datos)).attempt.flatMap(m.respuesta.complete)
+    }.foreverM
 
   private var sesiones = Map.empty[String, Asiento]
   private var mesa = Option.empty[Mesa]
@@ -84,7 +96,7 @@ private class ActorMesa(using scala.concurrent.ExecutionContext):
       val id = (0 until 4).find(i => !sesiones.values.exists(_.id == i)).get
       val token = UUID.randomUUID().toString
       sesiones += token -> Asiento(id, nombre)
-      if sesiones.size == 4 then mesa = Some(Motor.iniciar(sesiones.values.toVector.sortBy(_.id).map(_.nombre)))
+      if sesiones.size == 4 then mesa = Some(Motor.iniciar(sesiones.values.toVector.sortBy(_.id).map(_.nombre), Mazo.barajar()))
       version += 1
       Obj("sesion" -> token)
     else
@@ -102,7 +114,7 @@ private class ActorMesa(using scala.concurrent.ExecutionContext):
               throw ErrorWeb(409, "No puedes votar ahora.")
             votos += jugador.id
             if votos.size == m.jugadores.count(_.fichas > 0) then
-              mesa = Some(Motor.siguienteMano(m).fold(e => throw ErrorWeb(409, e), identity))
+              mesa = Some(Motor.siguienteMano(m, Mazo.barajar()).fold(e => throw ErrorWeb(409, e), identity))
               votos = Set.empty
           else
             val a = Protocolo.accion(accion).getOrElse(throw ErrorWeb(400, "Acción desconocida."))
@@ -112,64 +124,73 @@ private class ActorMesa(using scala.concurrent.ExecutionContext):
         case _ => estado(jugador.id)
   }
 
-private final class ActorJugador(ws: WebSocket, mesa: ActorMesa)(using scala.concurrent.ExecutionContext):
-  import scala.concurrent.Future
-  private val buzon = new Buzon
+private enum MensajeJugador:
+  case Recibir(texto: String)
+  case Cerrar
+
+private object ActorJugador:
+  def iniciar(ws: WebSocket, mesa: ActorMesa): IO[ActorJugador] =
+    for
+      buzon <- Queue.unbounded[IO, MensajeJugador]
+      actor = new ActorJugador(ws, mesa, buzon)
+      _ <- actor.bucle.start
+    yield actor
+
+private final class ActorJugador private (ws: WebSocket, mesa: ActorMesa, buzon: Queue[IO, MensajeJugador]):
   private var sesion = ""
 
   private def responder(codigo: Int, datos: Value): Unit =
     if ws.isOpen then ws.send(ujson.write(Obj("codigo" -> codigo, "datos" -> datos)))
 
-  private def procesar(texto: String): Future[Unit] =
+  private def procesar(texto: String): IO[Unit] =
     val mensaje = ujson.read(texto)
     val ruta = mensaje("ruta").str
     val datos = mensaje("datos")
     val solicitud = ruta match
       case "/api/conectar" if sesion.nonEmpty =>
         mesa.solicitar("/api/messages", sesion, Obj()).flatMap { _ =>
-          Future.failed(ErrorWeb(409, "Este cliente ya tiene un jugador."))
+          IO.raiseError[Value](ErrorWeb(409, "Este cliente ya tiene un jugador."))
         }.recoverWith { case e: ErrorWeb if e.codigo == 401 =>
           sesion = ""
           mesa.solicitar(ruta, "", datos)
         }
       case "/api/conectar" => mesa.solicitar(ruta, "", datos)
       case _ if sesion.isEmpty || mensaje("sesion").str != sesion =>
-        Future.failed(ErrorWeb(401, "Vuelve a entrar a la mesa."))
+        IO.raiseError[Value](ErrorWeb(401, "Vuelve a entrar a la mesa."))
       case "/api/messages" | "/api/decision" | "/api/salir" =>
         mesa.solicitar(ruta, sesion, datos)
-      case _ => Future.failed(ErrorWeb(404, "Ruta desconocida."))
+      case _ => IO.raiseError[Value](ErrorWeb(404, "Ruta desconocida."))
     solicitud.map { resultado =>
       if ruta == "/api/conectar" then sesion = resultado("sesion").str
       if ruta == "/api/salir" then sesion = ""
       responder(200, resultado)
     }
 
-  def recibir(texto: String): Unit =
-    buzon.enviar {
-      Future.successful(()).flatMap(_ => procesar(texto)).recover {
-        case e: ErrorWeb => responder(e.codigo, Obj("error" -> e.detalle))
-        case NonFatal(_) => responder(400, Obj("error" -> "Mensaje inválido."))
-      }
-    }
-    ()
+  def enviar(mensaje: MensajeJugador): IO[Unit] = buzon.offer(mensaje)
 
-  def cerrar(): Unit =
-    buzon.enviar {
-      if sesion.isEmpty then Future.successful(())
-      else mesa.solicitar("/api/salir", sesion, Obj()).map(_ => ())
+  private def bucle: IO[Unit] =
+    buzon.take.flatMap {
+      case MensajeJugador.Recibir(texto) =>
+        IO.defer(procesar(texto)).handleErrorWith {
+          case e: ErrorWeb => IO(responder(e.codigo, Obj("error" -> e.detalle)))
+          case _ => IO(responder(400, Obj("error" -> "Mensaje inválido.")))
+        }.attempt *> bucle
+      case MensajeJugador.Cerrar =>
+        if sesion.isEmpty then IO.unit
+        else mesa.solicitar("/api/salir", sesion, Obj()).attempt.void
     }
-    ()
 
 @main def servidorCentral(puerto: Int = 8080): Unit =
-  import scala.concurrent.ExecutionContext.Implicits.global
-  val mesa = new ActorMesa
+  val mesa = ActorMesa.iniciar.unsafeRunSync()
   val servidor = new WebSocketServer(new InetSocketAddress(puerto)):
     override def onOpen(ws: WebSocket, saludo: ClientHandshake): Unit =
-      ws.setAttachment(new ActorJugador(ws, mesa))
+      val jugador = ActorJugador.iniciar(ws, mesa).unsafeRunSync()
+      ws.setAttachment(jugador)
+      if ws.isClosed then jugador.enviar(MensajeJugador.Cerrar).unsafeRunSync()
     override def onMessage(ws: WebSocket, texto: String): Unit =
-      ws.getAttachment[ActorJugador]().recibir(texto)
+      ws.getAttachment[ActorJugador]().enviar(MensajeJugador.Recibir(texto)).unsafeRunSync()
     override def onClose(ws: WebSocket, codigo: Int, motivo: String, remoto: Boolean): Unit =
-      Option(ws.getAttachment[ActorJugador]()).foreach(_.cerrar())
+      Option(ws.getAttachment[ActorJugador]()).foreach(_.enviar(MensajeJugador.Cerrar).unsafeRunSync())
     override def onError(ws: WebSocket, error: Exception): Unit =
       System.err.println(error.getMessage)
     override def onStart(): Unit =

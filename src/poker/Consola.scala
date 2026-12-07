@@ -4,7 +4,7 @@ import scala.io.StdIn
 import scala.util.Try
 
 @main def jugarConsola(): Unit =
-  var mesa = Motor.iniciar(Vector("Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4"))
+  var mesa = Motor.iniciar(Vector("Jugador 1", "Jugador 2", "Jugador 3", "Jugador 4"), Mazo.barajar())
   var continuar = true
   println("Póker local. Ciegas fijas: 10/20.")
   println("Esta consola compartida muestra todas las cartas para probar el motor.")
@@ -25,7 +25,7 @@ import scala.util.Try
           print("Escribe siguiente o salir > ")
           respuesta = Option(StdIn.readLine()).getOrElse("salir").trim.toLowerCase
         if respuesta == "salir" then continuar = false
-        else Motor.siguienteMano(mesa) match
+        else Motor.siguienteMano(mesa, Mazo.barajar()) match
           case Right(nueva) => mesa = nueva
           case Left(error) =>
             println(error)

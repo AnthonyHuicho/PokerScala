@@ -1,7 +1,7 @@
 package poker
 
 @main def probarMotor(): Unit =
-  def nueva = Motor.iniciar(Vector("Ana", "Luis", "Eva", "Leo"))
+  def nueva = Motor.iniciar(Vector("Ana", "Luis", "Eva", "Leo"), Mazo.crear())
   def actuar(m: Mesa, a: Accion): Mesa =
     Motor.aplicarAccion(m, m.turno, a).fold(e => throw new AssertionError(e), identity)
   def conservar(m: Mesa): Unit =

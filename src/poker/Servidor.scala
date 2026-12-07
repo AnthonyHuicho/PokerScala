@@ -51,7 +51,7 @@ class ServidorPoker(puerto: Int) extends AutoCloseable:
               clientes += id -> (c, nombre)
               enviar(c, "AVISO", s"Bienvenido, $nombre. Tu asiento es ${id + 1}.")
               if clientes.size == 4 then
-                mesa = Some(Motor.iniciar((0 until 4).map(i => clientes(i)._2).toVector))
+                mesa = Some(Motor.iniciar((0 until 4).map(i => clientes(i)._2).toVector, Mazo.barajar()))
               difundir()
           case Evento.Comando(c, texto) =>
             clientes.find(_._2._1 == c).foreach { case (id, _) =>
@@ -68,7 +68,7 @@ class ServidorPoker(puerto: Int) extends AutoCloseable:
                       votos += id
                       val vivos = m.jugadores.filter(_.fichas > 0).map(_.id).toSet
                       if vivos.subsetOf(votos) then
-                        mesa = Motor.siguienteMano(m).toOption
+                        mesa = Motor.siguienteMano(m, Mazo.barajar()).toOption
                         votos = Set.empty
                       difundir()
                   else Protocolo.accion(texto) match

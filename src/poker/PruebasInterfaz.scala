@@ -10,7 +10,7 @@ import javax.swing.SwingUtilities
 
 @main def probarInterfaz(): Unit =
   System.setProperty("java.awt.headless", "true")
-  val original = Motor.iniciar(Vector("Ana", "Luis", "Eva", "Leo"))
+  val original = Motor.iniciar(Vector("Ana", "Luis", "Eva", "Leo"), Mazo.crear())
   val texto = VistaGrafica.codificar(original, 0, Set.empty)
   val vista = VistaGrafica.leer(texto)
   assert(vista.jugadores(0).cartas.flatten == original.jugadores(0).cartas)

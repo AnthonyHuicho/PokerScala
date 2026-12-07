@@ -1,14 +1,20 @@
 package poker
 
 @main def probarPartida(): Unit =
-  def siguiente(m: Mesa): Mesa = Motor.siguienteMano(m).fold(e => throw new AssertionError(e), identity)
-  val inicial = Motor.iniciar(Vector("Ana", "Luis", "Eva", "Leo"))
-  assert(Motor.siguienteMano(inicial).isLeft)
+  val mazo = Mazo.crear()
+  def siguiente(m: Mesa, cartas: Vector[Carta] = mazo): Mesa =
+    Motor.siguienteMano(m, cartas).fold(e => throw new AssertionError(e), identity)
+  val nombres = Vector("Ana", "Luis", "Eva", "Leo")
+  val inicial = Motor.iniciar(nombres, mazo)
+  assert(Motor.iniciar(nombres, mazo) == inicial)
+  assert(Motor.iniciar(nombres, mazo.reverse).jugadores.map(_.cartas) != inicial.jugadores.map(_.cartas))
+  assert(Motor.siguienteMano(inicial, mazo).isLeft)
   var m = inicial
   for _ <- 0 until 3 do
     m = Motor.aplicarAccion(m, m.turno, Accion.Retirarse).toOption.get
   val fichas = m.jugadores.map(_.fichas)
   val segunda = siguiente(m)
+  assert(siguiente(m) == segunda)
   assert(segunda.numeroMano == 2 && segunda.dealer == 1)
   assert(segunda.ciegaPequena == 2 && segunda.ciegaGrande == 3 && segunda.turno == 0)
   assert(segunda.jugadores.map(j => j.fichas + j.aporteMano) == fichas)
@@ -36,16 +42,16 @@ package poker
   assert(ambosCortos.liquidada && ambosCortos.jugadores.map(_.fichas).sum == 7)
   val finalizada = escenario(Vector(0, 4000, 0, 0), 0)
   assert(Motor.ganadorFinal(finalizada).exists(_.id == 1))
-  assert(Motor.siguienteMano(finalizada).isLeft)
+  assert(Motor.siguienteMano(finalizada, mazo).isLeft)
 
   
-  var partida = inicial
+  var partida = Motor.iniciar(nombres, Mazo.barajar())
   var manos = 0
   while Motor.ganadorFinal(partida).isEmpty && manos < 500 do
     while !partida.liquidada do
       partida = Motor.aplicarAccion(partida, partida.turno, Accion.AllIn).toOption.get
     assert(partida.jugadores.map(_.fichas).sum == 4000)
     manos += 1
-    if Motor.ganadorFinal(partida).isEmpty then partida = siguiente(partida)
+    if Motor.ganadorFinal(partida).isEmpty then partida = siguiente(partida, Mazo.barajar())
   assert(Motor.ganadorFinal(partida).nonEmpty)
   println("Pruebas correctas: rotación, fichas, eliminados, dos jugadores, ciegas cortas y ganador final.")

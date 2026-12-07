@@ -4,11 +4,11 @@ object Motor:
   val CiegaPequena = 10
   val CiegaGrande = 20
 
-  def iniciar(nombres: Vector[String]): Mesa =
+  def iniciar(nombres: Vector[String], mazo: Vector[Carta]): Mesa =
     require(nombres.size == 4, "Se necesitan exactamente cuatro jugadores")
     require(nombres.forall(_.trim.nonEmpty), "Los nombres no pueden estar vacíos")
     val jugadores = nombres.zipWithIndex.map((nombre, id) => Jugador(id, nombre.trim))
-    prepararMano(jugadores, 0, 1)
+    prepararMano(jugadores, 0, 1, mazo)
 
   def ganadorFinal(m: Mesa): Option[Jugador] =
     if !m.liquidada then None
@@ -16,21 +16,20 @@ object Motor:
       val vivos = m.jugadores.filter(_.fichas > 0)
       if vivos.size == 1 then Some(vivos.head) else None
 
-  def siguienteMano(m: Mesa): Either[String, Mesa] =
+  def siguienteMano(m: Mesa, mazo: Vector[Carta]): Either[String, Mesa] =
     if !m.liquidada then Left("Primero debes terminar la mano actual")
     else if ganadorFinal(m).nonEmpty then Left("La partida ya tiene un ganador final")
     else
       val vivos = m.jugadores.filter(_.fichas > 0).map(_.id).toSet
-      Right(prepararMano(m.jugadores, siguienteAsiento(m.dealer, vivos), m.numeroMano + 1))
+      Right(prepararMano(m.jugadores, siguienteAsiento(m.dealer, vivos), m.numeroMano + 1, mazo))
 
   private def siguienteAsiento(desde: Int, ids: Set[Int]): Int =
     (1 to 4).map(n => (desde + n) % 4).find(ids.contains).get
 
-  private def prepararMano(anteriores: Vector[Jugador], dealer: Int, numero: Int): Mesa =
+  private def prepararMano(anteriores: Vector[Jugador], dealer: Int, numero: Int, mazo: Vector[Carta]): Mesa =
     val vivos = anteriores.filter(_.fichas > 0).map(_.id).toSet
     require(vivos.size >= 2, "Se necesitan al menos dos jugadores con fichas")
     val orden = (1 to 4).map(n => (dealer + n) % 4).filter(vivos.contains).toVector
-    val mazo = Mazo.barajar()
     val jugadores = anteriores.map { j =>
       val posicion = orden.indexOf(j.id)
       val cartas = if posicion < 0 then Vector.empty else Vector(mazo(posicion), mazo(posicion + vivos.size))
