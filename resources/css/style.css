@@ -1,0 +1,374 @@
+@font-face 
+{
+    font-family: 'BoldPixels';
+    src: url('../assets/BoldPixels.otf') format('opentype');
+}
+
+*
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+}
+
+html
+{
+    background: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+body
+{
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #000;
+    position: relative;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+#fondo
+{
+    width: 1920px;
+    height: 1080px;
+    background: url('../assets/table.png') no-repeat 0 0 / 1920px 1080px;
+}
+
+#rivales
+{
+    position: absolute;
+    top: 60px;
+    left: 200px;
+    right: 200px;
+    display: flex;
+    justify-content: space-around;
+
+}
+
+#pot-display
+{
+    position: absolute;
+    top: 380px;
+    width: 100%;
+    text-align: center;
+    font-family: 'BoldPixels', monospace;
+    font-size: 62px; color: #f0d060;
+    text-shadow: 5px 5px 0 #000;
+    letter-spacing: 4px;
+}
+
+.rival-box
+{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.rival-cartas
+{
+    display: flex;
+    margin-top: 34px;
+}
+
+.rival-nombre
+{
+    font-family: 'BoldPixels', monospace;
+    font-size: 50px; color: #fff;
+    text-shadow: 5px 5px 0 #000;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.rival-dinero
+{
+    font-family: 'BoldPixels', monospace;
+    font-size: 38px; color: #f0d060;
+    text-shadow: 4px 4px 0 #000;
+}
+
+
+.ganador-texto
+{
+    position: absolute;
+    top: 380px;
+    width: 100%;
+    text-align: center;
+    font-family: 'BoldPixels', monospace;
+    font-size: 62px; color: #f0d060;
+    text-shadow: 5px 5px 0 #000;
+    letter-spacing: 4px;
+}
+
+#ganador-texto
+{
+    position: absolute;
+    top: 380px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    font-family: 'BoldPixels', monospace;
+    font-size: 62px; color: #f0d060;
+    text-shadow: 5px 5px 0 #000;
+    letter-spacing: 4px;
+}
+
+#cartas-mesa
+{
+    position: absolute;
+    top: 550px;
+    left: 50%;
+    display: flex;
+    transform: translateX(-50%);
+    scale: 150%;
+    gap: 60px;
+}
+
+
+#info-jugador
+{
+    position: absolute;
+    top: 810px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+#nombre-jugador
+{
+    font-family: 'BoldPixels', monospace;
+    font-size: 70px;
+    color: #fff;
+    text-shadow: 4px 4px 0 #b0aaaa;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+#dinero-jugador-display
+{
+    font-family: 'BoldPixels', monospace;
+    font-size: 50px;
+    color: #f0d060;
+    text-shadow: 4px 4px 0 #000;
+    letter-spacing: 2px;
+}
+
+
+#cartas-jugador
+{
+    position: absolute;
+    top: 970px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 60px;
+}
+
+#fichas-display
+{
+    position: absolute;
+    top: 900px;
+    left: 80px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    scale: 250%;
+}
+
+
+#acciones
+{
+    position: absolute;
+    top: 890px; left: 1415px;
+    display: flex; gap: 16px;
+}
+
+#acciones button
+{
+    width: 112px;
+    height: 64px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    image-rendering: pixelated;
+}
+
+#acciones button:hover
+{
+    transform: scale(1.3);
+}
+
+#acciones button:active
+{
+    transform: scale(0.95);
+}
+
+#turno-msg
+{
+    font-family: 'BoldPixels', monospace;
+    font-size: 40px; color: #888;
+    text-shadow: 1px 1px 0 #000;
+    text-align: center;
+    letter-spacing: 2px; margin-top: 20px;
+}
+
+.card
+{
+    width: 48px;
+    height: 64px;
+    background-image: url('../assets/Poker_cards.png');
+    background-size: 944px 385px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: inline-block;
+    scale: 200%;
+}
+
+.card.back
+{
+    background-position: 0px -256px;
+}
+
+.ficha 
+{
+    width: 32px;
+    height: 48px;
+    background-image: url('../assets/fiches_addon.png');
+    background-size: 368px 192px;
+
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: inline-block;
+}
+
+#esperando-overlay
+{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+}
+
+.esperando-texto
+{
+    font-family: 'BoldPixels', monospace;
+    color: #f4d35e;
+    font-size: 55px;
+    font-weight: bold;
+}
+
+#ganador-overlay
+{
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+
+    z-index: 999;
+}
+
+#ganador-overlay .ganador-texto
+{
+    position: static;
+}
+
+#btn-reinicio
+{
+    padding: 15px 30px;
+    font-family: 'BoldPixels', monospace;
+    font-size: 30px;
+    cursor: pointer;
+    background: #f0d060;
+    border: none;
+    border-radius: 10px;
+}
+
+#btn-reinicio-total
+{
+    padding: 15px 30px;
+    font-family: 'BoldPixels', monospace;
+    font-size: 30px;
+    cursor: pointer;
+    background: #ff5555;
+    color: white;
+    border: none;
+    border-radius: 10px;
+}
+
+#texto-espera-reinicio
+{
+    display: none;
+    color: #fff;
+    font-family: 'BoldPixels', monospace;
+    font-size: 30px;
+}
+html { display: block; overflow: hidden; }
+body { position: absolute; top: 50%; left: 50%; }
+#acciones { left: auto; right: 40px; }
+#acciones button { color: #fff; background-color: #312b25; font: 32px BoldPixels, monospace; }
+#detalle, #aviso, #salir { position: absolute; font: 32px BoldPixels, monospace; color: white; }
+#detalle { top: 465px; width: 100%; text-align: center; }
+#aviso { bottom: 12px; right: 24px; z-index: 1001; background: #222; }
+#salir { right: 24px; top: 18px; z-index: 1000; background: #302b27; padding: 4px 14px; cursor: pointer; }
+.rival-nombre { max-width: 460px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#cartas-mesa { scale: 1; transform: translateX(-50%) scale(1.5); }
+#cartas-mesa .posicion { width: 96px; height: 128px; border-radius: 8px; box-shadow: inset 0 0 0 2px #96b5a3; display: grid; place-items: center; }
+#cartas-mesa .posicion[data-carta] { box-shadow: none; }
+#acciones:has(div:not(#turno-msg)) { flex-direction: column; max-width: 540px; top: 845px; color: #f0d060; font: 36px BoldPixels, monospace; overflow-wrap: anywhere; }
+#continuar:not([hidden]) { position: absolute; left: 35px; top: 650px; display: grid; gap: 10px; }
+
+
+#fichas-display {
+    left: 13%;
+    top: 910px;
+    scale: 2;
+    transform-origin: left top;
+}
+
+#acciones,
+#acciones:has(div:not(#turno-msg)) {
+    left: 64%;
+    right: 8%;
+    top: 900px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#turno-msg {
+    margin-top: 0;
+}
+
+
+#acciones:has(div:not(#turno-msg)) {
+    top: 914px;
+    left: 69%;
+    right: 3%;
+    max-width: none;
+    font-size: 32px;
+    line-height: 1.05;
+    gap: 2px;
+}
+#btn-reinicio-total {
+    display: none !important;
+}

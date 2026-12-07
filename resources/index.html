@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mesa de Póker</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="mesa-juego">
+    <div id="esperando-overlay" style="display:none;">
+        <p class="esperando-texto">Esperando jugadores...</p>
+    </div>
+    <div id="fondo"></div>
+
+    <div id="rivales"></div>
+
+    <div id="pot-display">Pozo · <span id="pot">0</span></div>
+
+    <div id="cartas-mesa"><div class="posicion"></div><div class="posicion"></div><div class="posicion"></div><div class="posicion"></div><div class="posicion"></div></div>
+
+    <div id="info-jugador">
+    <div id="nombre-jugador">Jugador</div>
+    <div id="dinero-jugador-display">Fichas · <span id="dinero-jugador">0</span></div>
+    </div>
+
+    <div id="cartas-jugador"></div>
+
+    <div id="fichas-display"></div>
+
+    <button id="salir">Salir</button><div id="continuar" hidden><button id="btn-reinicio">Siguiente mano</button><button id="btn-reinicio-total">Volver al ingreso</button><span id="texto-espera-reinicio"></span></div><p id="detalle"></p><p id="aviso" role="status"></p><div id="acciones"></div>
+
+    <script src="js/api.js"></script>
+  <script src="js/script.js"></script>
+</div>
+
+</body>
+</html>
