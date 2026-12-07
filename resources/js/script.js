@@ -98,7 +98,7 @@ function renderEstado(data)
     el('btn-reinicio').style.display = data.puedeVotar ? 'block' : 'none';
     el('btn-reinicio-total').style.display = data.finalizada ? 'block' : 'none';
     el('texto-espera-reinicio').style.display = data.finalizada ? 'none' : 'block';
-    el('texto-espera-reinicio').textContent = `Votos para la próxima mano: ${data.votos}/${data.vivos}`;
+    el('texto-espera-reinicio').textContent = `Votos para la próxima ronda: ${data.votos}/${data.vivos}`;
 
     const yo = data.jugadores.find(j => j.id === data.jugador_id_actual);
 

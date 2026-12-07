@@ -38,7 +38,7 @@ package poker
   assert(Motor.ganadorFinal(finalizada).exists(_.id == 1))
   assert(Motor.siguienteMano(finalizada).isLeft)
 
-  // Simulación de varias manos: ciegas, apuestas, eliminaciones y ganador final.
+  
   var partida = inicial
   var manos = 0
   while Motor.ganadorFinal(partida).isEmpty && manos < 500 do

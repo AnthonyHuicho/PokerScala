@@ -37,7 +37,6 @@ object Motor:
       j.copy(cartas = cartas, apuestaRonda = 0, aporteMano = 0,
         retirado = posicion < 0, allIn = false)
     }
-    // Con dos jugadores el dealer coloca la pequeña y actúa primero preflop.
     val pequena = if vivos.size == 2 then dealer else siguienteAsiento(dealer, vivos)
     val grande = siguienteAsiento(pequena, vivos)
     val inicial = Mesa(jugadores, mazo.drop(vivos.size * 2), fase = Fase.Preflop,
@@ -77,7 +76,6 @@ object Motor:
         if falta <= 0 then return Left("No hay una apuesta pendiente; puedes pasar")
         siguiente = aportar(siguiente, jugadorId, math.min(falta, j.fichas))
       case otra =>
-        // Apostar y Subir reciben el TOTAL deseado en esta ronda.
         val total: Long = otra match
           case Accion.Apostar(n) =>
             if m.apuestaActual != 0 then return Left("Ya hay apuesta; utiliza subir")
@@ -118,7 +116,6 @@ object Motor:
         liquidada = true, repartos = Vector(Reparto(m.pozo, Vector(ganador.id -> m.pozo))))
     val disponibles = habilitados(m)
     val pendientes = m.pendientes.intersect(disponibles)
-    // Si solo uno puede actuar y ya está igualado, no debe apostar contra sí mismo.
     val efectivos = if disponibles.size <= 1 then
       pendientes.filter(id => m.jugadores(id).apuestaRonda < m.apuestaActual)
     else pendientes
@@ -133,7 +130,7 @@ object Motor:
       case Fase.Flop => (Fase.Turn, 1)
       case Fase.Turn => (Fase.River, 1)
       case _ => (Fase.Showdown, 0)
-    // Quemar una carta antes del flop, turn y river.
+    
     val disponibles = if cantidad > 0 then m.mazo.drop(1) else m.mazo
     val nueva = m.copy(fase = fase,
       comunitarias = m.comunitarias ++ disponibles.take(cantidad),

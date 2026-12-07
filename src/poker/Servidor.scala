@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.{LinkedBlockingQueue, ArrayBlockingQueue, TimeUnit}
 import scala.util.control.NonFatal
 
-/** Un único hilo modifica la mesa. Lectores y escritores solo intercambian mensajes. */
+
 class ServidorPoker(puerto: Int) extends AutoCloseable:
   private val escucha = new ServerSocket(puerto)
   val puertoLocal: Int = escucha.getLocalPort
@@ -143,7 +143,7 @@ class ServidorPoker(puerto: Int) extends AutoCloseable:
     catch case NonFatal(_) => ()
     finally
       eventos.offer(Evento.Desconectar(c))
-      // Permite entregar FIN antes de cerrar una identificación rechazada.
+      
       if !socket.isClosed && !c.salida.isEmpty then escritor.join(1000)
       socket.close()
       escritor.interrupt()

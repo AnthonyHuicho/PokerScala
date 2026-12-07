@@ -34,7 +34,7 @@ private class EnlaceCentral(host: String, puerto: Int) extends AutoCloseable:
     conexion.foreach(_._1.abort())
     conexion = None
   }
-  // Una petición en vuelo por cliente mantiene cada respuesta asociada a su solicitud HTTP.
+
   def consultar(ruta: String, clave: String, datos: Value): Value = synchronized {
     val respuesta = try
       val (ws, canal) = conexion.getOrElse {

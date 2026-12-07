@@ -1,7 +1,6 @@
 package poker
 
 case class ManoEvaluada(nombre: String, categoria: Int, desempate: Vector[Int], cartas: Vector[Carta]):
-  // Cada posición ocupa una cifra en base 15: primero categoría, luego kickers.
   val puntuacion: Long =
     (Vector(categoria) ++ desempate.padTo(5, 0)).foldLeft(0L)((a, n) => a * 15 + n)
 

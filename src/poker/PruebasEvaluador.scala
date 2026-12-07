@@ -37,7 +37,7 @@ package poker
     assert(Repartidor.liquidar(finalizada) == finalizada)
     finalizada
 
-  // La mano que mostró el usuario: pareja de ochos gana el pozo de 4000.
+
   val ejemplo = verificar(mesa("3h 13s 6s 8c 5d",
     Vector("9c 2h", "13d 10d", "14s 8d", "3c 2c"), Vector.fill(4)(1000)))
   assert(ejemplo.jugadores(1).fichas == 4000) // Pareja de reyes supera ochos y treses.

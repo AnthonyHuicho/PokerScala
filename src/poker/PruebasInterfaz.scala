@@ -55,7 +55,7 @@ import javax.swing.SwingUtilities
       assert(v.id == id)
       assert(v.jugadores.filterNot(_.id == id).forall(_.cartas.forall(_.isEmpty)))
     }
-    // Cuatro acciones gráficas: el servidor reparte y revela las manos al finalizar.
+
     for _ <- 0 until 4 do
       val turno = estados.head.turno
       conexiones(turno)._2.println("allin")

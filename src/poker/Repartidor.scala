@@ -27,7 +27,7 @@ object Repartidor:
         require(elegibles.nonEmpty, "Pozo sin jugadores elegibles")
         val mejor = elegibles.map(j => resultados(j.id).puntuacion).max
         elegibles.filter(j => resultados(j.id).puntuacion == mejor).map(_.id)
-      // Las fichas indivisibles se entregan por orden a la izquierda del dealer.
+      
       val ordenados = ganadores.sortBy(id => (id - m.dealer - 1 + m.jugadores.size) % m.jugadores.size)
       val pagos = ordenados.zipWithIndex.map { case (id, indice) =>
         val pago = cantidad / ordenados.size + (if indice < cantidad % ordenados.size then 1 else 0)
