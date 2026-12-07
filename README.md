@@ -1,6 +1,6 @@
 # Póker Scala
 
-Necesitas Scala CLI y Java 21. Ejecuta los comandos desde la carpeta donde está `project.scala`.
+Se necesita Scala CLI y Java 21. Ejecuta los comandos desde la carpeta donde está `project.scala`.
 
 ## Cómo jugar en red
 
@@ -29,21 +29,21 @@ Abre http://localhost:3001 hasta http://localhost:3004 y pon un nombre en cada p
 
 ### Jugar desde cuatro computadoras por LAN
 
-Conecta las computadoras a la misma red. Se pueden combinar Wi-Fi y Ethernet si el router permite la comunicación entre los equipos. En este ejemplo la laptop aloja el servidor y también participa como jugador.
+Para conectar las computadoras a la misma red.
 
-1. **Laptop, primera terminal.** Ejecuta `ipconfig` y comparte la dirección IPv4 del adaptador conectado al router. La IP de ejemplo es `192.168.18.60`. Inicia el servidor y deja abierta la terminal hasta terminar la partida.
+1. **Computador 1, primera terminal.** Ejecuta `ipconfig` y comparte la dirección IPv4 del adaptador conectado al router. La IP de ejemplo es `192.168.18.60`. Inicia el servidor y deja abierta la terminal hasta terminar la partida.
 
    ```powershell
    scala-cli run . --main-class poker.servidorCentral -- 8080
    ```
 
-2. **Laptop, segunda terminal.** Cuando aparezca Esperando cuatro jugadores, inicia tu cliente.
+2. **Computador 2, segunda terminal.** Cuando aparezca Esperando cuatro jugadores, inicia tu cliente.
 
    ```powershell
    scala-cli run . --main-class poker.clienteWeb -- 3001 localhost 8080
    ```
 
-3. **Cada una de las otras tres PCs.** Desde la carpeta que contiene `project.scala`, ejecuta este bloque e introduce la IPv4 de la laptop.
+3. **Cada una de las otras tres computadoras.** Desde la carpeta que contiene `project.scala`, ejecuta este bloque e introduce la IPv4 de la laptop.
 
    ```powershell
    $ipServidor = Read-Host "IPv4 de la laptop que aloja el servidor"
