@@ -98,7 +98,6 @@ Repite la prueba del puerto desde la PC jugadora. Puedes mantener activo el fire
 Disable-NetFirewallRule -Name "PokerScala-LAN-8080"
 ```
 
-[Documentación de Microsoft sobre reglas de firewall](https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure)
 
 ---
 
